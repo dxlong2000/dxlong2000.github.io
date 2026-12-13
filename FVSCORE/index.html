@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FVScore: Specification-Driven Neuro-Symbolic Video Evaluation</title>
+<meta name="description" content="FVScore compiles prompts and videos into explicit and implicit propositions, verifies them with specialized tools and soft temporal logic, and produces timestamp-grounded evaluation reports.">
+<link rel="icon" type="image/svg+xml" href="images/google.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0b0f19; --panel:#111827; --ink:#0f172a; --muted:#64748b; --line:#e2e8f0;
+  --ours:#2563eb; --ours-soft:#eff6ff; --ours-glow:#fde68a;
+  --mllm:#64748b; --mllm-soft:#f8fafc;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:var(--ink);background:#f6f7fb;line-height:1.6;font-size:15px}
+a{color:var(--ours)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+
+/* Hero */
+.hero{background:radial-gradient(1200px 500px at 20% -10%,#1e3a8a 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#7c3aed55 0%,transparent 55%),var(--bg);color:#e5e7eb;padding:64px 0 56px;text-align:center}
+.hero h1{font-size:clamp(30px,4.6vw,52px);line-height:1.12;margin:0 0 10px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.hero h1 .brand{background:linear-gradient(90deg,#60a5fa,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:clamp(16px,2vw,21px);color:#cbd5e1;margin:0 0 26px;font-weight:500}
+.authors{font-size:16px;color:#e2e8f0;margin:0 0 6px}
+.authors span{white-space:nowrap;margin:0 8px}
+.authors a{color:#fff;text-decoration:none;border-bottom:1px solid #ffffff55}
+.authors a:hover{border-bottom-color:#fff}
+.affil{font-size:14px;color:#94a3b8;margin:0 0 26px}
+.affil a.mail{color:#cbd5e1;font-family:"JetBrains Mono",monospace;font-size:13px;text-decoration:none}
+.affil a.mail:hover{color:#fff;text-decoration:underline}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:#fff;color:#0b0f19;text-decoration:none;font-weight:600;font-size:14px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid #475569}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:960px;margin:40px auto 0}
+.stat{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:14px;padding:16px 12px}
+.stat b{display:block;font-size:28px;color:#fff;font-weight:800}
+.stat small{color:#94a3b8;font-size:13px}
+.stats-note{color:#94a3b8;font-size:13px;margin:10px 0 0}
+.stat.claims{max-width:960px;margin:14px auto 0;display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+.stat.claims b{display:inline}
+
+/* Sections */
+section{padding:56px 0}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ours);margin:0 0 6px}
+h2{font-size:clamp(24px,3vw,34px);margin:0 0 10px;letter-spacing:-.01em}
+.lead{color:#475569;max-width:860px;margin:0 0 26px}
+.abstract{background:#fff;border:1px solid var(--line);border-radius:16px;padding:26px 30px;color:#334155;text-align:justify}
+.overview{margin:0;background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px}
+.overview img{width:100%;display:block;border-radius:8px;cursor:zoom-in}
+.overview figcaption{margin-top:12px;font-size:14px;color:#475569;text-align:center}
+
+/* Case picker */
+.cases{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:22px}
+.case-btn{all:unset;cursor:pointer;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;line-height:1.35;color:#334155;transition:all .15s;display:flex;gap:10px;align-items:center}
+.case-btn .n{flex:none;width:24px;height:24px;border-radius:50%;background:#e2e8f0;color:#0f172a;font-weight:700;display:grid;place-items:center;font-size:12px}
+.case-btn:hover{border-color:#93c5fd}
+.case-btn.on{border-color:var(--ours);box-shadow:0 0 0 3px #2563eb22;color:#0f172a}
+.case-btn.on .n{background:var(--ours);color:#fff}
+
+/* Stage */
+.stage{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:22px;align-items:start}
+.player{position:sticky;top:16px;background:var(--panel);border-radius:18px;padding:14px;color:#e5e7eb;box-shadow:0 20px 50px -20px #0f172a88}
+.player video{width:100%;display:block;border-radius:10px;background:#000;aspect-ratio:16/9}
+.ctrl{display:flex;align-items:center;gap:10px;margin-top:12px}
+.play{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;background:#fff;color:#0b0f19;display:grid;place-items:center;font-size:13px;flex:none}
+.clock{font-family:"JetBrains Mono",monospace;font-size:13px;color:#cbd5e1;min-width:84px}
+.track{position:relative;flex:1;height:38px;border-radius:8px;background:#1f2937;cursor:pointer;overflow:hidden}
+.seg{position:absolute;top:6px;bottom:6px;border-radius:4px;background:#3b82f6aa;border:1px solid #93c5fd;transition:background .15s}
+.seg.live,.seg.hover{background:var(--ours-glow);border-color:#fbbf24}
+.ticks{position:absolute;inset:auto 0 0 0;height:6px;display:flex;justify-content:space-between;padding:0 1px;pointer-events:none}
+.ticks i{width:1px;background:#475569}
+.head{position:absolute;top:0;bottom:0;width:2px;background:#fff;box-shadow:0 0 8px #fff;pointer-events:none}
+.legend{font-size:12.5px;color:#94a3b8;margin:10px 2px 2px}
+.legend .sw{display:inline-block;width:12px;height:10px;border-radius:2px;background:#3b82f6aa;border:1px solid #93c5fd;vertical-align:-1px;margin-right:4px}
+.prompt{margin-top:14px;background:#0b1220;border:1px solid #1f2937;border-radius:12px;padding:12px 14px;font-size:14px;color:#e2e8f0}
+.prompt .lbl{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:#93c5fd;font-weight:700;margin-bottom:4px}
+
+.dims{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px}
+.dim{all:unset;cursor:pointer;flex:1;text-align:center;padding:8px 10px;border-radius:8px;font-size:13.5px;font-weight:600;color:#475569;white-space:nowrap}
+.dim:hover{background:#f1f5f9}
+.dim.on{background:#0f172a;color:#fff}
+
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin-bottom:14px}
+.card h3{margin:0;font-size:15px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tag{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:999px}
+.card.mllm{background:var(--mllm-soft)}
+.card.mllm h3{color:#475569}
+.card.mllm .tag{background:#e2e8f0;color:#475569}
+.card.ours{border:1.5px solid #93c5fd;background:linear-gradient(180deg,#f5f9ff,#fff 120px)}
+.card.ours h3{color:var(--ours)}
+.card.ours .tag{background:#dbeafe;color:#1d4ed8}
+.card .body{margin-top:10px;font-size:14.5px;color:#1e293b}
+.card.mllm .body{color:#475569}
+.card .body p{margin:0 0 10px}
+.card .body ul{margin:0 0 10px;padding-left:20px}
+.sent{border-radius:4px;transition:background .2s,box-shadow .2s;padding:1px 0}
+.sent.live{background:var(--ours-glow);box-shadow:0 0 0 2px var(--ours-glow)}
+.ts{all:unset;cursor:pointer;font-family:"JetBrains Mono",monospace;font-size:12.5px;font-weight:500;background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:5px;white-space:nowrap}
+.ts:hover{background:#2563eb;color:#fff}
+.ts.live{background:#f59e0b;color:#fff}
+.hint{font-size:12.5px;color:var(--muted);text-align:right;margin-top:-4px}
+kbd{font-family:"JetBrains Mono",monospace;font-size:11px;background:#fff;border:1px solid #cbd5e1;border-bottom-width:2px;border-radius:4px;padding:0 5px}
+
+/* Bibtex */
+pre.bib{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:20px;overflow:auto;font-family:"JetBrains Mono",monospace;font-size:13px}
+footer{padding:30px 0 50px;text-align:center;color:var(--muted);font-size:13px}
+
+@media (max-width:980px){
+  .stage{grid-template-columns:1fr}
+  .player{position:relative;top:0}
+  .cases{grid-template-columns:repeat(2,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1><span class="brand">FVScore</span>: Specification-Driven<br>Neuro-Symbolic Video Evaluation</h1>
+    <p class="sub">Evaluation reports that tell you <em>what</em> failed and <em>when</em></p>
+    <p class="authors">
+      <span><a href="https://dxlong2000.github.io/">Do Xuan Long</a><sup>1,2*</sup></span>
+      <span><a href="https://research.google/people/107150/">Long T. Le</a><sup>1*</sup></span>
+      <span><a href="https://yiwen-song.github.io/">Yiwen Song</a><sup>1</sup></span>
+      <span><a href="https://www.comp.nus.edu.sg/~kanmy/">Min-Yen Kan</a><sup>2</sup></span>
+      <span><a href="https://tomas.pfister.fi/">Tomas Pfister</a><sup>1</sup></span>
+      <span><a href="https://people.csail.mit.edu/yalesong/home/">Yale Song</a><sup>1*</sup></span>
+    </p>
+    <p class="affil"><sup>1</sup>Google Cloud AI Research &nbsp;&nbsp; <sup>2</sup>National University of Singapore<br><sup>*</sup>Corresponding authors: <a class="mail" href="mailto:xuanlong.do@u.nus.edu">xuanlong.do@u.nus.edu</a>, <a class="mail" href="mailto:longtle@google.com">longtle@google.com</a>, <a class="mail" href="mailto:yalesong@google.com">yalesong@google.com</a></p>
+    <div class="btns">
+      <a class="btn" href="https://arxiv.org/pdf/2611.22673">arXiv (PDF)</a>
+      <a class="btn ghost" href="#demo">Interactive demo ↓</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>+17%</b><small>Text–Video Alignment</small></div>
+      <div class="stat"><b>+20%</b><small>Temporal Consistency</small></div>
+      <div class="stat"><b>+26%</b><small>Physical Commonsense</small></div>
+      <div class="stat"><b>+44%</b><small>Video–Audio Sync</small></div>
+    </div>
+    <p class="stats-note">Absolute gains in human correlation over the strongest baseline</p>
+    <div class="stat claims"><b>89% <span style="color:#64748b;font-weight:600">vs</span> 38%</b><small>of report claims supported by the video, FVScore vs. MLLM-Judge (human study)</small></div>
+  </div>
+</header>
+
+<section id="demo">
+  <div class="wrap">
+    <p class="kicker">Interactive demo</p>
+    <h2>FVScore vs. MLLM-Judge on the same video</h2>
+    <p class="lead">Pick a video and an evaluation dimension. The MLLM-Judge gives a holistic verdict. FVScore's report is grounded in timestamps: each cited moment is marked on the timeline, and its sentence lights up while the video plays. Click any timestamp to jump to that moment.</p>
+
+    <div class="cases" id="cases"></div>
+
+    <div class="stage">
+      <div class="player">
+        <video id="vid" playsinline preload="auto"></video>
+        <div class="ctrl">
+          <button class="play" id="play" aria-label="Play or pause">▶</button>
+          <div class="track" id="track">
+            <div id="segs"></div>
+            <div class="ticks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+            <div class="head" id="head"></div>
+          </div>
+          <span class="clock" id="clock">0.0s / 8.0s</span>
+        </div>
+        <div class="legend"><span class="sw"></span>Moments cited by FVScore for this dimension</div>
+        <div class="prompt"><div class="lbl">Prompt</div><div id="prompt"></div></div>
+      </div>
+
+      <div>
+        <div class="dims" id="dims"></div>
+        <div class="card mllm">
+          <h3>MLLM-Judge <span class="tag">holistic verdict</span> <span class="tag" id="mllm-count"></span></h3>
+          <div class="body" id="mllm"></div>
+        </div>
+        <div class="card ours">
+          <h3>FVScore (Ours) <span class="tag">specification-driven</span> <span class="tag" id="ours-count"></span></h3>
+          <div class="body" id="ours"></div>
+        </div>
+        <div class="hint"><kbd>←</kbd> <kbd>→</kbd> switch video &nbsp; <kbd>1</kbd>–<kbd>4</kbd> switch dimension &nbsp; <kbd>space</kbd> play/pause</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">Abstract</p>
+    <div class="abstract">We introduce Faithfulness Video Score (FVScore), a neuro-symbolic framework for specification-driven video generation evaluation. Existing evaluators rely on holistic MLLM judgments or vision–language metrics, yet aligning their scores with human judgments and tracing them to specific temporal violations remain open challenges. FVScore addresses these limitations by compiling each video into explicit propositions capturing prompt requirements and implicit propositions capturing unstated physical, temporal, and cross-modal constraints. It grounds each proposition using specialized perceptual tools and evaluates the resulting confidence traces with soft temporal operators inspired by Linear Temporal Logic. A Perception-Aware Calibration step then aligns verification with human perception by retaining only perceptually significant violations before producing a timestamp- and evidence-grounded report. We conduct extensive experiments across public and complex multi-event benchmarks with the strongest video models to date, demonstrating that FVScore outperforms holistic and agent-based evaluators in human correlation while providing more accurate and interpretable feedback.</div>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">Method</p>
+    <h2>How FVScore works</h2>
+    <figure class="overview">
+      <a href="images/overview.png" target="_blank" title="Open full size"><img src="images/overview.png" alt="FVScore framework overview: compilation of explicit and implicit propositions, neuro-symbolic verification, and Perception-Aware Calibration" loading="lazy"></a>
+      <figcaption>FVScore compiles the user prompt and video observations into explicit and implicit propositions, verifies them via specialized neural and symbolic tools, and applies Perception-Aware Calibration to produce timestamp-grounded scores and reports.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<section style="padding-top:0">
+  <div class="wrap">
+    <p class="kicker">Citation</p>
+<pre class="bib">@article{long2026fvscore,
+  title   = {FVScore: Specification-Driven Neuro-Symbolic Video Evaluation},
+  author  = {Long, Do Xuan and Le, Long T. and Song, Yiwen and Kan, Min-Yen and Pfister, Tomas and Song, Yale},
+  journal = {arXiv preprint arXiv:2611.22673},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+
+<footer><a href="https://dxlong2000.github.io/">← Do Xuan Long's homepage</a></footer>
+
+<script src="cases.js"></script>
+<script>
+(() => {
+  const CASES = window.FVS_CASES;
+  const DIM_LABELS = ["Text–Video Alignment", "Temporal Consistency", "Commonsense & Physics", "Audio–Video Sync"];
+  const vid = document.getElementById("vid");
+  const $ = id => document.getElementById(id);
+  let ci = 0, di = 0, stopAt = null, spans = [];
+
+  const esc = s => s.replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+  const bold = s => s.replace(/\*\*(.+?)\*\*/g, "<b>$1</b>");
+  // Timestamps such as "2.0s", "2.0s–3.0s", "between 2.0s and 3.0s", "from 0.0s to 3.5s"
+  const TS = /(?<![\w.])(\d+(?:\.\d+)?)s(?:\s*(?:–|-|to|and)\s*(\d+(?:\.\d+)?)s)?(?![a-z])/g;
+  const countTs = text => (text.match(TS) || []).length;
+
+  function renderSentence(raw) {
+    let html = "", last = 0, ranges = [];
+    for (const m of raw.matchAll(TS)) {
+      const a = parseFloat(m[1]), b = m[2] ? parseFloat(m[2]) : null;
+      const r = b === null ? [Math.max(0, a - 0.5), a + 0.5] : [a, b];
+      ranges.push(r);
+      html += bold(esc(raw.slice(last, m.index)));
+      html += `<button class="ts" data-s="${r[0]}" data-e="${r[1]}">${esc(m[0])}</button>`;
+      last = m.index + m[0].length;
+    }
+    html += bold(esc(raw.slice(last)));
+    return ranges.length ? `<span class="sent" data-r="${ranges.map(r => r.join(",")).join(";")}">${html}</span>` : html;
+  }
+
+  function renderReport(text, grounded) {
+    const lines = text.split(/\n+/).map(l => l.trim()).filter(Boolean);
+    let out = "", inList = false;
+    for (const line of lines) {
+      const isItem = /^\*\s+/.test(line);
+      const body = line.replace(/^\*\s+/, "");
+      const sents = body.split(/(?<=[.!?])\s+(?=[A-Z*"(])/);
+      const html = grounded ? sents.map(renderSentence).join(" ") : bold(esc(body));
+      if (isItem && !inList) { out += "<ul>"; inList = true; }
+      if (!isItem && inList) { out += "</ul>"; inList = false; }
+      out += isItem ? `<li>${html}</li>` : `<p>${html}</p>`;
+    }
+    return out + (inList ? "</ul>" : "");
+  }
+
+  // Case picker
+  const TITLES = {
+    ms_124: "Robotic Car Assembly", ss_002: "Secure Door Locks", depth5_016: "Ferry Docking",
+    me_008: "3D Printer & Drawer", ms_152: "Bomb Disposal Robot", depth5_012: "Garage Departure",
+    depth5_011: "Self-Checkout", depth5_002: "VAR Goal Review", ms_059: "Motion-Tracking Camera",
+    ss_008: "Wine Spills"
+  };
+  $("cases").innerHTML = CASES.map((c, i) =>
+    `<button class="case-btn" data-i="${i}" title="${esc(c.prompt)}"><span class="n">${i + 1}</span><span>${esc(TITLES[c.id] || c.id)}</span></button>`
+  ).join("");
+  $("cases").addEventListener("click", e => { const b = e.target.closest(".case-btn"); if (b) setCase(+b.dataset.i); });
+
+  $("dims").innerHTML = DIM_LABELS.map((d, i) => `<button class="dim" data-i="${i}">${d}</button>`).join("");
+  $("dims").addEventListener("click", e => { const b = e.target.closest(".dim"); if (b) setDim(+b.dataset.i); });
+
+  const dur = () => (isFinite(vid.duration) && vid.duration > 0 ? vid.duration : 8);
+
+  function setCase(i) {
+    ci = (i + CASES.length) % CASES.length;
+    document.querySelectorAll(".case-btn").forEach((b, k) => b.classList.toggle("on", k === ci));
+    const c = CASES[ci];
+    vid.src = c.video; stopAt = null;
+    $("prompt").textContent = c.prompt;
+    setDim(di);
+  }
+
+  function setDim(i) {
+    di = i;
+    document.querySelectorAll(".dim").forEach((b, k) => b.classList.toggle("on", k === di));
+    const d = CASES[ci].dims[di];
+    $("mllm").innerHTML = renderReport(d.mllm, false);
+    $("ours").innerHTML = renderReport(d.ours, true);
+    const n1 = countTs(d.mllm), n2 = countTs(d.ours);
+    $("mllm-count").textContent = `${n1} timestamp${n1 === 1 ? "" : "s"} cited`;
+    $("ours-count").textContent = `${n2} timestamp${n2 === 1 ? "" : "s"} cited`;
+    spans = [...$("ours").querySelectorAll(".sent")].map(el => ({ el, r: el.dataset.r.split(";").map(x => x.split(",").map(Number)) }));
+    drawSegments();
+  }
+
+  function drawSegments() {
+    const D = dur();
+    const all = [...$("ours").querySelectorAll(".ts")];
+    $("segs").innerHTML = all.map((t, k) => {
+      const s = +t.dataset.s, e = Math.min(+t.dataset.e, D);
+      return `<div class="seg" data-k="${k}" data-s="${s}" data-e="${e}" style="left:${s / D * 100}%;width:${Math.max(0.8, (e - s) / D * 100)}%"></div>`;
+    }).join("");
+  }
+  vid.addEventListener("loadedmetadata", drawSegments);
+
+  function playRange(s, e) { vid.currentTime = s; stopAt = e; vid.play(); }
+
+  $("ours").addEventListener("click", e => { const t = e.target.closest(".ts"); if (t) playRange(+t.dataset.s, +t.dataset.e); });
+  $("ours").addEventListener("mouseover", e => {
+    const t = e.target.closest(".ts"); if (!t) return;
+    const k = [...$("ours").querySelectorAll(".ts")].indexOf(t);
+    document.querySelectorAll(".seg").forEach(s => s.classList.toggle("hover", +s.dataset.k === k));
+  });
+  $("ours").addEventListener("mouseout", () => document.querySelectorAll(".seg.hover").forEach(s => s.classList.remove("hover")));
+
+  $("track").addEventListener("click", e => {
+    const seg = e.target.closest(".seg");
+    if (seg) return playRange(+seg.dataset.s, +seg.dataset.e);
+    const r = $("track").getBoundingClientRect();
+    stopAt = null; vid.currentTime = (e.clientX - r.left) / r.width * dur();
+  });
+
+  const toggle = () => { if (vid.paused) { stopAt = null; vid.play(); } else vid.pause(); };
+  $("play").addEventListener("click", toggle);
+  vid.addEventListener("click", toggle);
+  vid.addEventListener("play", () => $("play").textContent = "❚❚");
+  vid.addEventListener("pause", () => $("play").textContent = "▶");
+  vid.addEventListener("ended", () => { vid.currentTime = 0; });
+
+  (function tick() {
+    const t = vid.currentTime, D = dur();
+    if (stopAt !== null && t >= stopAt) { vid.pause(); stopAt = null; }
+    $("head").style.left = `${t / D * 100}%`;
+    $("clock").textContent = `${t.toFixed(1)}s / ${D.toFixed(1)}s`;
+    const started = t > 0.01 || !vid.paused;
+    for (const s of spans) s.el.classList.toggle("live", started && s.r.some(([a, b]) => t >= a && t <= b));
+    $("ours").querySelectorAll(".ts").forEach(el => el.classList.toggle("live", started && t >= +el.dataset.s && t <= +el.dataset.e));
+    document.querySelectorAll(".seg").forEach(el => el.classList.toggle("live", started && t >= +el.dataset.s && t <= +el.dataset.e));
+    requestAnimationFrame(tick);
+  })();
+
+  document.addEventListener("keydown", e => {
+    if (e.target.closest("input,textarea")) return;
+    if (e.key === "ArrowRight") setCase(ci + 1);
+    else if (e.key === "ArrowLeft") setCase(ci - 1);
+    else if (/^[1-4]$/.test(e.key)) setDim(+e.key - 1);
+    else if (e.key === " ") { e.preventDefault(); toggle(); }
+  });
+
+  setCase(0);
+})();
+</script>
+</body>
+</html>

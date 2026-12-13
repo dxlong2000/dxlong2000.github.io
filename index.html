@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="images/nus.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Do Xuan Long</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css">
+    <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,500,700" rel="stylesheet">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Google Sans', 'Noto Sans', sans-serif;
+            line-height: 1.5;
+            color: #494e52;
+            background-color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .masthead {
+            position: relative;
+            border-bottom: 1px solid #f2f3f3;
+            animation: intro 0.3s both;
+            animation-delay: 0.15s;
+            z-index: 20;
+        }
+        
+        .masthead__inner-wrap {
+            padding: 1em 2em;
+            font-family: 'Google Sans', 'Noto Sans', sans-serif;
+            font-weight: bold;
+            text-decoration: none;
+            color: #494e52;
+            border: 0;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .site-title {
+            display: flex;
+            align-self: center;
+            font-weight: bold;
+            z-index: 20;
+            color: #494e52;
+            text-decoration: none;
+        }
+        
+        .greedy-nav {
+            position: relative;
+            display: flex;
+            align-items: center;
+            min-height: 2em;
+            background: #fff;
+            margin-left: 20px;
+        }
+        
+        .greedy-nav a {
+            display: block;
+            margin: 0 1rem;
+            color: #494e52;
+            text-decoration: none;
+            border: 0;
+            font-size: 1rem;
+        }
+        
+        .greedy-nav a:hover {
+            color: #000;
+            border-bottom-color: #494e52;
+        }
+        
+        .visible-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .layout--single {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+        
+        .page {
+            width: 100%;
+            display: flex;
+        }
+        
+        .page__inner-wrap {
+            float: left;
+            margin-top: 1em;
+            margin-left: 0;
+            margin-right: 0;
+            width: 100%;
+            clear: both;
+            display: flex;
+            gap: 40px;
+            padding: 0 4em 0 10em;
+        }
+        
+        .sidebar__right {
+            flex-shrink: 0;
+            width: 200px;
+        }
+        
+        .page__content {
+            flex: 1;
+            padding: 0 1em 0 0;
+        }
+        
+        .author-profile {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .author-avatar {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .author-avatar img {
+            max-width: 175px;
+            width: 175px;
+            height: 175px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .author-name {
+            margin: 0 0 12px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .author-bio {
+            margin: 0 0 20px 0;
+            font-size: 0.9em;
+            color: #000;
+        }
+        
+        .author-bio a {
+            color: #000;
+            text-decoration: none;
+        }
+        
+        .author-bio a:hover {
+            text-decoration: underline;
+        }
+        
+        .author-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+        
+        .author-links li {
+            margin-bottom: 0;
+            font-size: 1.25em;
+            color: #000;
+        }
+        
+        .author-links a {
+            color: #000;
+            text-decoration: none;
+        }
+        
+        .author-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .author-links i {
+            width: auto;
+            margin-right: 0;
+        }
+
+        .author-info {
+            text-align: center;
+        }
+        
+        @media (min-width: 64em) {
+            .sidebar__right {
+                float: left;
+                width: 200px;
+                opacity: 1;
+                position: sticky;
+                top: 20px;
+                align-self: flex-start;
+            }
+            
+            .page__content {
+                float: right;
+                width: calc(100% - 240px);
+                padding-right: 200px;
+            }
+        }
+        
+        .page__content h1 {
+            margin-top: 0;
+            line-height: 1;
+        }
+        
+        .page__content h2 {
+            padding-bottom: 0.5em;
+            border-bottom: 1px solid #f2f3f3;
+        }
+        
+        .page__content h1 {
+            padding-bottom: 0.5em;
+            border-bottom: 1px solid #f2f3f3;
+        }
+        
+        .page__content p {
+            margin-bottom: 1.3em;
+        }
+        
+        .page__content a {
+            color: #52adc8;
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: all 0.2s ease-in-out;
+        }
+        
+        .page__content a:hover {
+            color: #367d93;
+            border-bottom-color: #52adc8;
+        }
+        
+        .page__content ul, .page__content ol {
+            margin-bottom: 1.3em;
+        }
+        
+        .page__content li {
+            margin-bottom: 0.5em;
+        }
+
+        .page__content p,
+        .page__content li {
+            font-size: 0.95em;
+            line-height: 1.45;
+        }
+        
+        .page__content strong {
+            font-weight: normal;
+        }
+        
+        .page__content em {
+            font-style: italic;
+        }
+        
+        @media (max-width: 63.9375em) {
+            .masthead__inner-wrap {
+                padding: 0.3em 5px;
+                width: 100%;
+            }
+            
+            .sidebar__right {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+            
+            .author-profile {
+                text-align: center;
+            }
+            
+            .author-avatar img {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .author-links {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+            
+            .author-links li {
+                margin-bottom: 0;
+            }
+            
+            .greedy-nav a {
+                margin: 0 0.3rem;
+                font-size: 0.9em;
+            }
+            
+            .page__inner-wrap {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .page__content {
+                width: 100%;
+                padding-right: 0;
+            }
+        }
+        
+        @media (max-width: 37.5em) {
+            .masthead__inner-wrap {
+                padding: 0.3em 5px;
+            }
+            
+            .greedy-nav a {
+                margin: 0 0.2rem;
+                font-size: 0.8em;
+            }
+        }
+        
+        /* Mobile phone styles - remove all margins */
+        @media (max-width: 768px) {
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            
+            .masthead__inner-wrap {
+                margin: 0;
+                padding: 0.3em 10px;
+            }
+            
+            .page {
+                margin: 0;
+                padding: 0;
+            }
+            
+            .page__inner-wrap {
+                margin: 0;
+                padding: 10px;
+            }
+            
+            .sidebar__right {
+                margin: 0;
+                padding: 10px;
+            }
+            
+            .page__content {
+                margin: 0;
+                padding: 0;
+            }
+            
+            .page__content p {
+                margin: 0 0 10px 0;
+            }
+            
+            .page__content ol, .page__content ul {
+                margin: 0 0 10px 0;
+                padding-left: 20px;
+            }
+            
+            .page__content h1, .page__content h3 {
+                margin: 10px 0;
+                font-size: 1.5em;
+            }
+            
+            .page__content h1 {
+                margin: 30px 0 20px 0;
+                font-size: 1.8em;
+            }
+            
+            .author-avatar {
+                margin: 0 0 10px 0;
+            }
+            
+            .author-links {
+                margin: 0;
+            }
+            
+            div[style*="margin"] {
+                margin: 5px 0 !important;
+            }
+            
+            div[style*="margin-left: 20px"] {
+                margin-left: 10px !important;
+            }
+        }
+
+        /* Publication tabs */
+        .tabs {
+            display: flex;
+            gap: 8px;
+            margin: 8px 0 14px 0;
+        }
+
+        .tab-btn {
+            font-family: inherit;
+            font-size: 0.95em;
+            color: #494e52;
+            background: #fff;
+            border: 1px solid #d9dcde;
+            border-radius: 4px;
+            padding: 6px 14px;
+            cursor: pointer;
+        }
+
+        .tab-btn:hover {
+            border-color: #52adc8;
+        }
+
+        .tab-btn.active {
+            background: #52adc8;
+            border-color: #52adc8;
+            color: #fff;
+        }
+
+        .tab-panel {
+            display: none;
+            margin-left: 20px;
+        }
+
+        .tab-panel.active {
+            display: block;
+        }
+
+        .tab-panel ol {
+            padding-left: 1.6em;
+            margin: 0;
+        }
+
+        .tab-panel p,
+        .tab-panel li {
+            font-size: 0.95em;
+            line-height: 1.45;
+            margin-bottom: 0.8em;
+        }
+
+        .page__content .tab-panel strong {
+            font-weight: normal;
+        }
+
+        @media (max-width: 768px) {
+            .tab-panel {
+                margin-left: 10px;
+            }
+        }
+
+        /* Section headings: smaller, with accent bar */
+        .page__content h1 {
+            font-size: 1.3em;
+            line-height: 1.25;
+            margin: 1.3em 0 0.6em 0;
+            padding: 0 0 0 10px;
+            border-bottom: none;
+            border-left: 4px solid #52adc8;
+        }
+
+        .page__content h1 sub {
+            font-size: inherit;
+            vertical-align: baseline;
+        }
+
+        .page__content h2 {
+            font-size: 1.1em;
+            line-height: 1.25;
+            margin: 1.2em 0 0.5em 0;
+            padding: 0;
+            border-bottom: none;
+        }
+
+        .page__content h3 {
+            font-size: 1.1em;
+            margin: 1em 0 0.4em 0;
+            padding: 0;
+        }
+
+        /* Non-bold header, name and small headings */
+        .masthead__inner-wrap,
+        .site-title,
+        .author-name,
+        .page__content h3 {
+            font-weight: normal;
+        }
+
+        /* Same size for site title and nav links */
+        .site-title,
+        .greedy-nav a {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* Obfuscated email under the name */
+        .author-name {
+            margin-bottom: 4px;
+        }
+
+        .author-email {
+            margin: 0 0 12px 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+            font-size: 0.8em;
+            font-weight: normal;
+            line-height: 1.3;
+            color: #494e52;
+        }
+    </style>
+</head>
+<body>
+    <div class="masthead">
+        <div class="masthead__inner-wrap">
+            <a class="site-title" href="index.html">Do Xuan Long</a>
+            <nav class="greedy-nav">
+                <div class="visible-links">
+                    <a href="publications.html">Publications</a>
+                    <a href="honors.html">Honors</a>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <div id="main" role="main">
+        <div class="layout--single">
+            <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+                <div class="page__inner-wrap">
+                    <aside class="sidebar__right sticky">
+                        <div class="author-profile">
+                            <div class="author-avatar">
+                                <img src="images/me.jpeg" alt="Do Xuan Long">
+                            </div>
+                            <div class="author-info">
+                                <h3 class="author-name">Do Xuan Long</h3>
+                                <p class="author-email">xuanlong dot do at u dot nus dot edu</p>
+                                <ul class="author-links">
+                                    <li><a href="mailto:xuanlong.do@u.nus.edu" title="Email" aria-label="Email"><i class="fas fa-envelope" aria-hidden="true"></i></a></li>
+                                    <li><a href="https://www.linkedin.com/in/do-xuan-long/" title="LinkedIn" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a></li>
+                                    <li><a href="https://github.com/dxlong2000" title="GitHub" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a></li>
+                                    <li><a href="https://scholar.google.com/citations?user=uZyF8wwAAAAJ&hl=en&oi=ao" title="Google Scholar" aria-label="Google Scholar"><i class="fas fa-graduation-cap" aria-hidden="true"></i></a></li>
+                                    <li><a href="https://www.semanticscholar.org/author/Do-Xuan-Long/2060491855" title="Semantic Scholar" aria-label="Semantic Scholar"><i class="ai ai-semantic-scholar" aria-hidden="true"></i></a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </aside>
+                    
+                    <section class="page__content" itemprop="text">
+                        <p>Thank you for visiting! I'm <strong>Long</strong>, a fourth-year CS Ph.D. student at the National University of Singapore, advised by Professors <a href="https://www.comp.nus.edu.sg/~kanmy/">Min-Yen Kan</a>, <a href="https://ml.comp.nus.edu.sg/#members">Kenji Kawaguchi</a>, <a href="https://sites.google.com/site/nancyfchen/home">Nancy F. Chen</a>. I also collaborate closely with Prof. <a href="https://raihanjoty.github.io/">Shafiq Joty</a> from Salesforce AI Research. My research builds <strong class="area">AI agents that self-improve at test time</strong>, enabling autonomous verification and optimization of their own behaviors:</p>
+                        <ol>
+                            <li><strong class="area">Multimodal &amp; Long-Horizon Self-Improvement Agents</strong>: scaling test-time compute for recursive self-improvement for complex visual reasoning and multimodal synthesis [<a href="https://dxlong2000.github.io/AARD/">A²RD (preprint)</a>, <a href="https://research.google/pubs/vista-towards-test-time-self-improving-video-generation-agent/">VISTA (CVPR'26)</a>].</li>
+                            <li><strong class="area">Agentic Discovery &amp; Self-Adaptation</strong>: designing test-time scaling algorithms and multi-agent architectures that iteratively discover new solutions and refine prompts, reasoning trajectories, and model outputs [<a href="https://arxiv.org/pdf/2610.28706">SpecEvo (preprint)</a>, <a href="https://aclanthology.org/2024.acl-long.395/">adv-ICL (ACL'24 Oral)</a>, <a href="https://aclanthology.org/2024.emnlp-main.1135/">Multi-expert Prompting (EMNLP'24)</a>, <a href="https://aclanthology.org/2025.findings-acl.176/">LongGuide (ACL'25)</a>].</li>
+                            <li><strong class="area">Metacognition, Evaluation &amp; Safety of Agents</strong>: diagnosing failure modes, biases, and unintended side effects of agents [<a href="https://arxiv.org/pdf/2610.18206">SWE-MISBEHAVIOR (preprint)</a>, <a href="https://aclanthology.org/2025.acl-long.292/">NLPromptEval (ACL'25)</a>, <a href="https://aclanthology.org/2025.naacl-long.15/">FormatBias (NAACL'25)</a>, <a href="https://aclanthology.org/2024.acl-long.367/">xCodeEval (ACL'24)</a>, <a href="https://aclanthology.org/2022.findings-acl.177/">ChartQA (ACL'22)</a>].</li>
+                        </ol>
+
+                        <p>During my PhD, I spent a wonderful year in the Bay Area interning at Google Cloud AI Research and Amazon Core Search. I am fortunate to have received the <a href="https://credentials.nus.edu.sg/09411a45-4711-451e-b0dd-16a956daafef">NUS Computing Dean's Graduate Research Excellence Award</a>, the <a href="https://www.daad.de/en/the-daad/postdocnet/fellows/fellows/">DAAD AInet Fellowship</a>, the <a href="https://www.comp.nus.edu.sg/programmes/pg/awards/deans-research/">NUS Computing Research Achievement Award</a>, and the <a href="https://openreview.net/forum?id=SlsZZ25InC">TMLR Certification</a>. I received my B.Sc. in Mathematics (Statistics) and Computer Science from Nanyang Technological University in 2023, where I won the <a href="https://www.ntu.edu.sg/spms/about-us/awards/student-awards#spms-undergrad-award">SPMS Outstanding Undergraduate Award (Outstanding Achievement)</a>.</p>
+
+                        <p>Please contact me via email for collaborations!</p>
+
+                        <h1><sub>News</sub></h1>
+                        <div style="max-height: 265px; overflow-y: auto;">
+                            <ul style="list-style-type: none; padding: 0; margin: 0;">
+                                <li style="margin-bottom: 6px;"><strong>[09/2026]</strong> - 2 papers accepted to EMNLP 2026 and 1 paper to IJCNLP-AACL 2026.</li>
+                                <li style="margin-bottom: 6px;"><strong>[08/2026]</strong> - Won the <a href="https://www.comp.nus.edu.sg/programmes/pg/awards/deans-research/">Dean's Graduate Research Excellence Award</a> at NUS Computing.</li>
+                                <li style="margin-bottom: 6px;"><strong>[06/2026]</strong> - Serving as an Area Chair for ARR May 2026 (EMNLP/AACL 2026).</li>
+                                <li style="margin-bottom: 6px;"><strong>[05/2026]</strong> - Released <a href="https://dxlong2000.github.io/AARD/">A²RD</a>, our state-of-the-art agentic long video generation architecture.</li>
+                                <li style="margin-bottom: 6px;"><strong>[02/2026]</strong> - <a href="https://research.google/pubs/vista-towards-test-time-self-improving-video-generation-agent/">VISTA</a> was accepted to CVPR 2026.</li>
+                                <li style="margin-bottom: 6px;"><strong>[10/2025]</strong> - <a href="https://research.google/pubs/vista-towards-test-time-self-improving-video-generation-agent/">VISTA</a> was featured on YouTube (<a href="https://www.youtube.com/watch?v=dSiS-i9j9P0">1</a>, <a href="https://www.youtube.com/watch?v=8wOTDNtrPQ4">2</a>, <a href="https://www.youtube.com/watch?v=uQiqKFK5_0w&t=1075s">3</a>), X (<a href="https://x.com/_akhaliq/status/1980398215707906391">1</a>, <a href="https://x.com/aigleeson/status/1981666197952405838">2</a>, <a href="https://x.com/godofprompt/status/1981037202336575989">3</a>), <a href="https://www.instagram.com/p/DQOjKCSiPCE/?utm_source=ig_web_copy_link&igsh=MzRlODBiNWFlZA==">Instagram</a>, and more.</li>
+                                <li style="margin-bottom: 6px;"><strong>[10/2025]</strong> - Released <a href="https://research.google/pubs/vista-towards-test-time-self-improving-video-generation-agent/">VISTA</a>, my Google internship work.</li>
+                                <li style="margin-bottom: 6px;"><strong>[08/2025]</strong> - Joined <a href="https://www.amazon.science/research-areas/search-and-information-retrieval">Amazon Core Search</a> as an Applied Scientist intern.</li>
+                                <li style="margin-bottom: 6px;"><strong>[06/2025]</strong> - <a href="https://scholar.google.com/citations?user=42csXi4AAAAJ">Ngoc-Hai Nguyen</a> and <a href="https://nhathoang2002.github.io/">Nhat M. Hoang</a> admitted to PhD programmes at Tufts and NTU.</li>
+                                <li style="margin-bottom: 6px;"><strong>[05/2025]</strong> - <a href="https://aclanthology.org/2025.acl-long.292/">NLPromptEval</a> was accepted to ACL 2025 Main.</li>
+                                <li style="margin-bottom: 6px;"><strong>[05/2025]</strong> - <a href="https://aclanthology.org/2025.findings-acl.176/">LongGuide</a> was accepted to Findings of ACL 2025.</li>
+                                <li style="margin-bottom: 6px;"><strong>[05/2025]</strong> - Joined <a href="https://research.google/teams/cloud-ai-research/">Google Cloud AI Research</a> as a Student Researcher.</li>
+                                <li style="margin-bottom: 6px;"><strong>[01/2025]</strong> - Received the <a href="https://www.comp.nus.edu.sg/programmes/pg/awards/deans-research/">Research Achievement Award</a> at NUS Computing.</li>
+                                <li style="margin-bottom: 6px;"><strong>[01/2025]</strong> - <a href="https://arxiv.org/abs/2408.08656">FormatBiasEval</a> was accepted to NAACL 2025 Main.</li>
+                                <li style="margin-bottom: 6px;"><strong>[12/2024]</strong> - Passed my Qualifying Exam (QE) and became a PhD candidate.</li>
+                                <li style="margin-bottom: 6px;"><strong>[12/2024]</strong> - <a href="https://arxiv.org/abs/2311.08385">Chain-of-Opinions</a> was accepted to COLING 2025.</li>
+                                <li style="margin-bottom: 6px;"><strong>[09/2024]</strong> - <a href="https://arxiv.org/abs/2411.00492">Multi-Expert Prompting</a> was accepted to EMNLP 2024 Main (featured by <a href="https://x.com/omarsar0/status/1853286454970990717">elvis</a>).</li>
+                                <li style="margin-bottom: 6px;"><strong>[05/2024]</strong> - <a href="https://arxiv.org/abs/2312.02614">adv-ICL</a> was accepted to ACL 2024 Main.</li>
+                            </ul>
+                        </div>
+                        <div style="margin-top: 20px;"></div>
+
+                        <h1><sub>Selected Publications</sub></h1>
+                        <div style="margin-top: 8px;"></div>
+                        <p><em>For the full list of my publications: <a href="https://scholar.google.com/citations?user=uZyF8wwAAAAJ&hl=en&oi=ao">Google Scholar</a></em></p>
+
+                        <div class="tabs" role="tablist">
+                            <button class="tab-btn active" role="tab" aria-selected="true" aria-controls="tab-mine" data-tab="tab-mine">Selected Papers</button>
+                            <button class="tab-btn" role="tab" aria-selected="false" aria-controls="tab-students" data-tab="tab-students">Student Papers</button>
+                        </div>
+
+                        <div class="tab-panel active" id="tab-mine" role="tabpanel">
+                        <ol>
+                            <li><u>Do Xuan Long</u>, Long T. Le, Yiwen Song, Min-Yen Kan, Tomas Pfister, Yale Song. <a href="https://dxlong2000.github.io/FVSCORE/"><em>FVScore: Specification-Driven Neuro-Symbolic Video Evaluation</em></a>. arXiv preprint, 2026.</li>
+                            <li><u>Do Xuan Long</u>, Yale Song, Min-Yen Kan, Tomas Pfister, Long T. Le. <a href="https://dxlong2000.github.io/AARD/"><em>A²RD: Agentic Autoregressive Diffusion for Long Video Consistency</em></a>. arXiv preprint, 2026. <span style="color: red;"><a href="https://www.linkedin.com/posts/googleresearch_today-we-announce-our-new-unified-multi-agent-activity-7508974334711865344-eeOU?utm_source=social_share_send&utm_medium=member_desktop_web&rcm=ACoAACy4ACQBYFNDP74xFgvKOfUsOKVoRtyoU9Y" style="color: red;">Featured by Google Research.</a></span></li>
+                            <li><u>Do Xuan Long</u>, Xingchen Wan, Hootan Nakhost, Chen-Yu Lee, Tomas Pfister, Sercan Ö. Arık. <a href="https://research.google/pubs/vista-towards-test-time-self-improving-video-generation-agent/"><em>VISTA: A Test-Time Self-Improving Video Generation Agent</em></a>. IEEE/CVF Conference on Computer Vision and Pattern Recognition (<strong>CVPR</strong>), 2026. <span style="color: red;"><a href="https://www.linkedin.com/feed/update/urn:li:activity:7460742013660000256/?utm_source=share&utm_medium=member_desktop&rcm=ACoAACy4ACQBYFNDP74xFgvKOfUsOKVoRtyoU9Y" style="color: red;">Adopted by Google DeepMind and YouTube Media.</a></span></li>
+                            <li><u>Do Xuan Long</u>, Duy Dinh, Ngoc-Hai Nguyen, Kenji Kawaguchi, Nancy F. Chen, Shafiq Joty, Min-Yen Kan. <a href="https://aclanthology.org/2025.acl-long.292/"><em>What Makes a Good Natural Language Prompt?</em></a> Annual Meeting of the Association for Computational Linguistics (<strong>ACL</strong>), 2025</li>
+                            <li>Zixuan Ke, Fangkai Jiao, Yifei Ming, Xuan-Phi Nguyen, Austin Xu, <u>Do Xuan Long</u>, Minzhi Li, Chengwei Qin, Peifeng Wang, Silvio Savarese, Caiming Xiong, Shafiq Joty. <a href="https://openreview.net/forum?id=SlsZZ25InC"><em>A Survey of Frontiers in LLM Reasoning: Inference Scaling, Learning to Reason, and Agentic Systems</em></a>. Transactions on Machine Learning Research (<strong>TMLR</strong>), 2025 <span style="color: red;">(Survey Certification)</span></li>
+                            <li><u>Do Xuan Long</u>, Yen Duong, Anh Tuan Luu, Kenji Kawaguchi, Min-Yen Kan, Nancy F. Chen. <a href="http://arxiv.org/abs/2411.00492"><em>Multi-expert Prompting Improves Safety, Reliability, and Usefulness of Large Language Models</em></a>. Conference on Empirical Methods in Natural Language Processing (<strong>EMNLP</strong>), 2024</li>
+                            <li><u>Do Xuan Long</u>*, Yiran Zhao*, Hannah Brown*, Yuxi Xie, James Xu Zhao, Nancy F. Chen, Kenji Kawaguchi, Michael Qizhe Xie, Junxian He. <a href="https://arxiv.org/abs/2312.02614"><em>Prompt Optimization via Adversarial In-Context Learning</em></a>. Annual Meeting of the Association for Computational Linguistics (<strong>ACL</strong>), 2024 <span style="color: red;">(Oral)</span></li>
+                            <li>Mohammad Abdullah Matin Khan*, M Saiful Bari*, <u>Do Xuan Long</u>, Weishi Wang, Md Rizwan Parvez, Shafiq Joty. <a href="https://aclanthology.org/2024.acl-long.367/"><em>xCodeEval: A Large Scale Multilingual Multitask Benchmark for Code Understanding, Generation, Translation and Retrieval</em></a>. Annual Meeting of the Association for Computational Linguistics (<strong>ACL</strong>), 2024</li>
+                            <li>Ahmed Masry*, Parsa Kavehzadeh*, <u>Do Xuan Long</u>, Enamul Hoque, Shafiq Joty. <a href="https://aclanthology.org/2023.emnlp-main.906/"><em>UniChart: A Universal Vision-language Pretrained Model for Chart Comprehension and Reasoning</em></a>. Conference on Empirical Methods in Natural Language Processing (<strong>EMNLP</strong>), 2023</li>
+                            <li>Ahmed Masry, <u>Do Xuan Long</u>, Jia Qing Tan, Shafiq Joty, Enamul Hoque. <a href="https://aclanthology.org/2022.findings-acl.177/"><em>ChartQA: A Benchmark for Question Answering about Charts with Visual and Logical Reasoning</em></a>. Findings of the Annual Meeting of the Association for Computational Linguistics (<strong>ACL Findings</strong>), 2022</li>
+                        </ol>
+                        </div>
+
+                        <div class="tab-panel" id="tab-students" role="tabpanel">
+                        <p><em>Papers done by students I have mentored or collaborated with closely.</em></p>
+
+                        <ol>
+                            <li>Do Xuan Trong, Duc Anh Nguyen, <u>Do Xuan Long</u>, Ngoc-Hai Nguyen, Tongyao Zhu, Duy Dinh, Cayden Chik, Cuong Dang, Jiaying Wu, Xuan-Phi Nguyen, Vinh Van Nguyen, Kenji Kawaguchi, Shafiq Joty, Nancy F. Chen, Min-Yen Kan. <a href="https://arxiv.org/pdf/2610.18206"><em>SWE-MISBEHAVIOR: Benchmarking and Mitigating Boundary Violations in Software Coding Agents</em></a>. arXiv preprint, 2026</li>
+                            <li>Ha Minh Hieu, Tongyao Zhu, <u>Do Xuan Long</u>, Min-Yen Kan. <a href="https://arxiv.org/pdf/2610.28706"><em>SpecEvo: Speculative Evolution with Large Language Models for Cost-Efficient Scientific Discovery</em></a>. arXiv preprint, 2026</li>
+                            <li>Vu Duc Anh, Nhat M Hoang, <u>Do Xuan Long</u>, Cong-Duy Nguyen, Ponhvoan Srey, Luu Anh Tuan. <a href="https://arxiv.org/pdf/2608.11573"><em>Reinforcing Step-level Reasoning for Effective Self-Correction in LLMs</em></a>. Findings of the Conference on Empirical Methods in Natural Language Processing (<strong>EMNLP Findings</strong>), 2026</li>
+                            <li>Nhat M Hoang, <u>Do Xuan Long</u>, Cong-Duy Nguyen, Min-Yen Kan, Luu Anh Tuan. <a href="https://arxiv.org/pdf/2510.06640"><em>A Comparative Analysis of Contextual Representation Flow in State-Space and Transformer Architectures</em></a>. arXiv preprint, 2025</li>
+                            <li>Nhat M Hoang<sup>*</sup>, <u>Do Xuan Long</u><sup>*</sup>, Duc Anh Do, Duc Anh Vu, Luu Anh Tuan. <a href="https://aclanthology.org/2024.naacl-long.359/"><em>ToXCL: A Unified Framework for Toxic Speech Detection and Explanation</em></a>. Annual Conference of the North American Chapter of the Association for Computational Linguistics (<strong>NAACL</strong>), 2024</li>
+                        </ol>
+                        </div>
+
+                        <h1><sub>Educations</sub></h1>
+                        <div style="margin-top: 8px;"></div>
+
+                        <ol>
+                            <li><strong>Ph.D. in Computer Science</strong> (Aug. 2023 - Present)<br>
+                                National University of Singapore (NUS), 21 Lower Kent Ridge Rd, Singapore<br>
+                                Advised by <a href="https://www.comp.nus.edu.sg/~kanmy/">Min-Yen Kan</a>, <a href="https://ml.comp.nus.edu.sg/#members">Kenji Kawaguchi</a>, <a href="https://sites.google.com/site/nancyfchen/home">Nancy Chen</a>
+                            </li>
+                            <li><strong>B.Sc. in Mathematical and Computer Sciences</strong> (Aug. 2019 - Jul. 2023)<br>
+                                <a href="https://www.ntu.edu.sg/">Nanyang Technological University, Singapore (NTU)</a>, 50 Nanyang Ave, Singapore<br>
+                                Advised by <a href="https://raihanjoty.github.io/">Shafiq Joty</a>, Double Major, Honours, Highest Distinction
+                            </li>
+                        </ol>
+
+                        <h1><sub>Selected Research Experiences</sub></h1>
+                        <div style="margin-top: 8px;"></div>
+
+                        <ol>
+                            <li><strong>Student Researcher</strong> (Jan. 2026 - Jul. 2026)<br>
+                                <a href="https://research.google/teams/cloud-ai/">Google Cloud AI Research</a>, San Francisco Bay Area, California, United States<br>
+                                Hosted by <a href="https://research.google/people/107150/">Long T. Le</a> and <a href="https://people.csail.mit.edu/yalesong/">Yale Song</a>
+                            </li>
+                            <li><strong>Applied Scientist Intern</strong> (Aug. 2025 - Nov. 2025)<br>
+                                <a href="https://www.amazon.science/research-areas/search-and-information-retrieval">Amazon Core Search</a>, San Francisco Bay Area, California, United States<br>
+                                Hosted by <a href="https://www.cs.utexas.edu/~rofuyu/">Hsiang-Fu Yu</a>
+                            </li>
+                            <li><strong>Student Researcher</strong> (May 2025 - Jul. 2025)<br>
+                                <a href="https://research.google/teams/cloud-ai/">Google Cloud AI Research</a>, San Francisco Bay Area, California, United States<br>
+                                Hosted by <a href="https://xingchen.one/">Xingchen Wan</a> and <a href="https://www.sercanarik.com/">Sercan Ö. Arik</a>
+                            </li>
+                            <li><strong>NTU President Research Scholar</strong> (Jul. 2021 - Jul. 2023)<br>
+                                <a href="https://ntunlpsg.github.io/">Natural Language Processing group at NTU (NTU-NLP)</a>, Singapore<br>
+                                Under <a href="https://www.ntu.edu.sg/education/undergraduate-research-experience-on-campus-(ureca)">FYP-URECA</a> programme, advised by Prof. <a href="https://raihanjoty.github.io/">Shafiq Rayhan Joty</a>
+                            </li>
+                            <li><strong>Research Intern</strong> (Dec. 2021 - Jan. 2023)<br>
+                                <a href="https://www.a-star.edu.sg/i2r">Institute for Infocomm Research, A*STAR</a>, Singapore<br>
+                                Advised by <a href="https://scholar.google.com/citations?hl=en&user=3bREwqUAAAAJ&view_op=list_works&alert_preview_top_rm=2&sortby=pubdate">Bowei Zou</a> and <a href="https://sites.google.com/site/nancyfchen/home">Nancy F. Chen</a>
+                            </li>
+                        </ol>
+
+                        <h1><sub>Academic Services</sub></h1>
+
+                        <h3>Area Chair</h3>
+                        <ul>
+                            <li>Conferences: ARR Oct 2026 (NAACL 2027), ARR May 2026 (EMNLP/AACL 2026)</li>
+                        </ul>
+
+                        <h3>Reviewer</h3>
+                        <ul>
+                            <li>Journals: ACM Computing Surveys (2026), IEEE IJCV (2026), IEEE TIP (2025), IEEE TPAMI (2025), IEEE/ACM TASLP (2023-2022)</li>
+                            <li>Conferences: ICLR (2027-2024), NeurIPS (2026-2025), AAAI (2027), AAMAS (2027), ACL (2026-2024), EMNLP (2026-2024), NAACL (2025-2024), EACL (2026), ACL RR (2026-2022). I have multiple <a href="https://arrgreatreviewers.org/reviewer/Do_Xuan_Long1/">ARR Great Reviews in 2024, 2025, 2026</a>.</li>
+                        </ul>
+
+                        <div style="margin-top: 30px; padding-bottom: 20px; text-align: center; font-size: 0.75em; color: #999;">© Last Updated: <span id="last-updated">October 2026</span></div>
+                    </section>
+                </div>
+            </article>
+        </div>
+    </div>
+    <script>
+        document.querySelectorAll('.tab-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                document.querySelectorAll('.tab-btn').forEach(function (b) {
+                    b.classList.remove('active');
+                    b.setAttribute('aria-selected', 'false');
+                });
+                document.querySelectorAll('.tab-panel').forEach(function (p) {
+                    p.classList.remove('active');
+                });
+                btn.classList.add('active');
+                btn.setAttribute('aria-selected', 'true');
+                document.getElementById(btn.dataset.tab).classList.add('active');
+            });
+        });
+    </script>
+    <script>
+        // Show the page's last-modified month and year (falls back to the static text above).
+        (function () {
+            var el = document.getElementById('last-updated');
+            var d = new Date(document.lastModified);
+            if (el && !isNaN(d)) {
+                el.textContent = d.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+            }
+        })();
+    </script>
+</body>
+</html>

@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A²RD: Agentic Autoregressive Diffusion for Long Video Consistency</title>
+<meta name="description" content="A²RD: Agentic Autoregressive Diffusion for Long Video Consistency">
+<link rel="icon" type="image/svg+xml" href="imgs/google.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0f19;--panel:#111827;--ink:#0f172a;--muted:#64748b;--line:#e2e8f0;--ours:#52adc8;--ours-dark:#367d93;--accent:#367d93}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Inter,-apple-system,Segoe UI,Helvetica,Arial,sans-serif;color:var(--ink);background:#f6f7fb;line-height:1.6;font-size:15px}
+a{color:var(--accent)}
+.wrap{max-width:1240px;margin:0 auto;padding:0 24px}
+.narrow{max-width:960px}
+
+/* Hero */
+.hero{background:radial-gradient(1100px 500px at 15% -10%,#1f5f73 0%,transparent 60%),radial-gradient(900px 500px at 100% 0%,#367d93aa 0%,transparent 55%),var(--bg);color:#e5e7eb;padding:60px 0 54px;text-align:center}
+.hero h1{font-size:clamp(28px,4.4vw,50px);line-height:1.12;margin:0 0 12px;font-weight:800;letter-spacing:-.02em;color:#fff}
+.hero h1 .brand{background:linear-gradient(90deg,#8fd3e6,#52adc8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero .sub{font-size:clamp(16px,2vw,20px);color:#cbd5e1;margin:0 0 24px;font-weight:500}
+.authors{font-size:16px;margin:0 0 6px}
+.authors span{white-space:nowrap;margin:0 8px}
+.authors a{color:#fff;text-decoration:none;border-bottom:1px solid #ffffff55}
+.authors a:hover{border-bottom-color:#fff}
+.affil{font-size:14px;color:#94a3b8;margin:0 0 24px}
+.affil a{color:#cbd5e1;font-family:"JetBrains Mono",monospace;font-size:13px;text-decoration:none}
+.affil a:hover{color:#fff;text-decoration:underline}
+.btns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;gap:8px;padding:10px 20px;border-radius:999px;background:#fff;color:#0b0f19;text-decoration:none;font-weight:600;font-size:14px;transition:transform .15s}
+.btn:hover{transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:#fff;border:1px solid #475569}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;max-width:960px;margin:38px auto 0}
+.stat{background:#ffffff0d;border:1px solid #ffffff1a;border-radius:14px;padding:16px 12px}
+.stat b{display:block;font-size:26px;color:#fff;font-weight:800}
+.stat small{color:#94a3b8;font-size:13px}
+
+/* Sections */
+section{padding:56px 0}
+section+section{padding-top:0}
+.kicker{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ours);margin:0 0 6px}
+h2{font-size:clamp(24px,3vw,34px);margin:0 0 10px;letter-spacing:-.01em}
+.lead{color:#475569;max-width:900px;margin:0 0 24px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:16px;padding:24px 28px}
+.abstract{color:#334155;text-align:justify}
+figure{margin:0}
+figure img{width:100%;display:block;border-radius:8px}
+figure a img{cursor:zoom-in}
+
+.pillars{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:0 0 18px}
+.pillar{background:#fff;border:1px solid var(--line);border-radius:16px;padding:18px 20px;font-size:14px;color:#334155}
+.pillar .num{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#52adc8;color:#fff;font-weight:700;font-size:13px;margin-bottom:8px}
+.pillar h3{margin:0 0 6px;font-size:16px;color:#0f172a}
+.flow{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0 0 18px}
+.flow .step{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 18px;font-size:14px;color:#334155}
+.flow .step b{color:#0f172a}
+details.glossary{background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 18px}
+details.glossary summary{cursor:pointer;font-weight:600}
+.gl{display:grid;grid-template-columns:200px 1fr;gap:6px 18px;margin-top:10px;font-size:14px}
+.gl dt{font-weight:600}
+.gl dd{margin:0;color:#475569}
+
+/* Tabs */
+.tabs{display:inline-flex;gap:6px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:5px;margin:0 0 16px;flex-wrap:wrap}
+.tab{all:unset;cursor:pointer;padding:8px 14px;border-radius:8px;font-size:14px;font-weight:600;color:#475569}
+.tab:hover{background:#f1f5f9}
+.tab.on{background:#52adc8;color:#fff}
+
+/* Synced comparison */
+.cmp{background:var(--panel);border-radius:18px;padding:16px;color:#e5e7eb;box-shadow:0 20px 50px -20px #0f172a88}
+.cmp-prompt{font-size:14px;color:#cbd5e1;background:#0b1220;border:1px solid #1f2937;border-radius:12px;padding:10px 14px;margin-bottom:14px}
+.cmp-prompt b{color:#8fd3e6;font-size:11px;letter-spacing:.12em;text-transform:uppercase;display:block}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.tile .name{font-size:13px;font-weight:600;color:#e2e8f0;margin:0 0 6px}
+.tile video{width:100%;display:block;aspect-ratio:16/9;background:#000;border-radius:10px}
+.tile.ours .name{color:#8fd3e6}
+.tile.ours video{outline:2px solid #52adc8;outline-offset:2px}
+.tile .sb{display:inline-block;margin-top:6px;font-size:12.5px;color:#8fd3e6}
+.speed{all:unset;cursor:pointer;font-size:12.5px;font-weight:600;padding:4px 9px;border-radius:6px;border:1px solid #334155;color:#cbd5e1}
+.speed.on{background:#fff;color:#0b0f19;border-color:#fff}
+.hint{font-size:12.5px;color:#94a3b8;margin:10px 2px 0}
+
+/* Gallery */
+.filters{display:flex;gap:8px;margin:0 0 14px;flex-wrap:wrap}
+.chip{all:unset;cursor:pointer;font-size:13px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--line);background:#fff;color:#334155}
+.chip.on{background:#52adc8;color:#fff;border-color:#52adc8}
+.gallery{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.gitem{position:relative;border-radius:12px;overflow:hidden;background:#000}
+.gitem video{width:100%;display:block;aspect-ratio:16/9}
+.gitem .badge{position:absolute;left:8px;top:8px;font-size:11.5px;font-weight:600;padding:2px 8px;border-radius:6px;color:#fff;pointer-events:none}
+.gitem[data-kind=single] .badge{background:#367d93}
+.gitem[data-kind=multi] .badge{background:#52adc8}
+
+/* Ultra-long */
+.long{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,4fr);gap:18px;align-items:stretch}
+.long .player{background:var(--panel);border-radius:18px;padding:14px;color:#e5e7eb}
+.long video{width:100%;display:block;border-radius:10px;background:#000;aspect-ratio:16/9}
+.long .meta{display:flex;justify-content:space-between;align-items:center;margin-top:10px;gap:10px;flex-wrap:wrap}
+.long .meta h3{margin:0;font-size:16px;color:#fff}
+.long .meta small{color:#94a3b8}
+.scenes{background:#fff;border:1px solid var(--line);border-radius:18px;padding:6px 0;overflow:auto;max-height:520px}
+.scenes h4{position:sticky;top:0;background:#fff;margin:0;padding:10px 18px;font-size:13px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line)}
+.scenes ol{margin:0;padding:8px 18px 12px 46px;font-size:14px;color:#334155}
+.scenes li{padding:3px 0}
+.scenes li::marker{color:#94a3b8;font-family:"JetBrains Mono",monospace;font-size:12px}
+
+pre.bib{background:#0f172a;color:#e2e8f0;border-radius:14px;padding:20px;overflow:auto;font-family:"JetBrains Mono",monospace;font-size:13px}
+footer{padding:30px 0 50px;text-align:center;color:var(--muted);font-size:13px}
+
+@media (max-width:980px){
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:repeat(2,1fr)}
+  .pillars,.flow,.long{grid-template-columns:1fr}
+  .gallery{grid-template-columns:repeat(2,1fr)}
+  .gl{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <h1><span class="brand">A²RD</span>: Agentic Autoregressive Diffusion<br>for Long Video Consistency</h1>
+    <p class="sub">A test-time self-improving agent for consistent long video synthesis</p>
+    <p class="authors">
+      <span><a href="https://dxlong2000.github.io/">Do Xuan Long</a><sup>1,2*</sup></span>
+      <span><a href="https://people.csail.mit.edu/yalesong/home/">Yale Song</a><sup>1</sup></span>
+      <span><a href="https://www.comp.nus.edu.sg/~kanmy/">Min-Yen Kan</a><sup>2</sup></span>
+      <span><a href="https://tomas.pfister.fi/">Tomas Pfister</a><sup>1</sup></span>
+      <span><a href="https://research.google/people/107150/">Long T. Le</a><sup>1</sup></span>
+    </p>
+    <p class="affil"><sup>1</sup>Google Cloud AI Research &nbsp;&nbsp; <sup>2</sup>National University of Singapore<br>
+      Please correspond to: <a href="mailto:xuanlong.do@u.nus.edu">xuanlong.do@u.nus.edu</a>, <a href="mailto:yalesong@google.com">yalesong@google.com</a>, <a href="mailto:longtle@google.com">longtle@google.com</a></p>
+    <div class="btns">
+      <a class="btn" href="https://arxiv.org/pdf/2605.06924" target="_blank">arXiv (PDF)</a>
+      <a class="btn ghost" href="https://github.com/dxlong2000/AARD" target="_blank">GitHub</a>
+      <a class="btn ghost" href="#compare">Compare baselines ↓</a>
+    </div>
+    <div class="stats">
+      <div class="stat"><b>up to +30%</b><small>consistency over SOTA baselines</small></div>
+      <div class="stat"><b>up to +20%</b><small>narrative coherence over SOTA baselines</small></div>
+      <div class="stat"><b>1–10 min</b><small>video lengths evaluated</small></div>
+      <div class="stat"><b>Training-free</b><small>works on top of video diffusion models</small></div>
+    </div>
+  </div>
+</header>
+
+<section>
+  <div class="wrap narrow">
+    <p class="kicker">Abstract</p>
+    <div class="panel abstract">Synthesizing consistent and coherent long video remains a fundamental challenge. Existing methods suffer from semantic drift and narrative collapse over long horizons. We present <strong>A²RD</strong> (/ɑːrd/), an <strong>A</strong>gentic <strong>A</strong>uto-<strong>R</strong>egressive <strong>D</strong>iffusion architecture that decouples creative synthesis from consistency enforcement. A²RD formulates long video synthesis as a closed-loop process that synthesizes and self-improves video segment-by-segment through a Retrieve–Synthesize–Refine–Update cycle. It comprises three core components: <em>(1) Multimodal Video Memory</em> that tracks video progression across modalities; <em>(2) Adaptive Segment Generation</em> that switches among generation modes for natural progression and visual consistency; and <em>(3) Hierarchical Test-Time Self-Improvement</em> that self-improves each segment at frame and video levels to prevent error propagation. We further introduce <strong>LVBench-C</strong>, a challenging benchmark with non-linear entity and environment transitions to stress-test long-horizon consistency. Across public and LVBench-C benchmarks spanning one- to ten-minute videos, A²RD outperforms state-of-the-art baselines by up to 30% in consistency and 20% in narrative coherence.</div>
+  </div>
+</section>
+
+<section id="compare">
+  <div class="wrap">
+    <p class="kicker">Baseline comparison</p>
+    <h2>A²RD vs. baselines</h2>
+    <p class="lead">Every method plays in sync from a single control, so you can watch the same moment across all of them. The same prompt generated by each method. Play any video you want to compare.</p>
+    <div class="tabs" id="cmp-tabs"></div>
+    <div class="cmp">
+      <div class="cmp-prompt" id="cmp-prompt"></div>
+      <div class="grid" id="cmp-grid"></div>
+      <p class="hint" id="cmp-hint"></p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Ultra-long videos</p>
+    <h2>Multi-scene stories up to ten minutes</h2>
+    <p class="lead">LVBench-C stories in which characters and environments leave and return across dozens of scenes. The full scene-by-scene narrative used as input is listed next to each video.</p>
+    <div class="tabs" id="long-tabs"></div>
+    <div class="long">
+      <div class="player">
+        <video id="long-vid" controls muted playsinline preload="metadata"></video>
+        <div class="meta">
+          <div><h3 id="long-title"></h3><small id="long-sub"></small></div>
+          <div><button class="speed" data-lr="1">1×</button> <button class="speed" data-lr="2">2×</button></div>
+        </div>
+      </div>
+      <div class="scenes"><h4 id="long-count"></h4><ol id="long-scenes"></ol></div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Gallery</p>
+    <h2>More A²RD long videos</h2>
+    <p class="lead">Single-scene and multi-scene long videos generated by A²RD.</p>
+    <div class="filters" id="filters">
+      <button class="chip on" data-f="all">All</button>
+      <button class="chip" data-f="single">Single-scene</button>
+      <button class="chip" data-f="multi">Multi-scene</button>
+    </div>
+    <div class="gallery" id="gallery"></div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Method</p>
+    <h2>How A²RD works</h2>
+    <p class="lead">A²RD lets video diffusion models synthesize and self-improve long videos autoregressively, enforcing temporal consistency and narrative coherence. It is training-free and built on three components.</p>
+    <details class="glossary" open>
+      <summary>Terminology</summary>
+      <dl class="gl">
+        <dt>Shot</dt><dd>A continuous sequence of frames captured from a single camera angle without cuts.</dd>
+        <dt>Scene</dt><dd>A narrative unit representing continuous action within a single physical environment or location.</dd>
+        <dt>Segment (Clip)</dt><dd>The fundamental generation unit in A²RD, which is flexible and can span one or multiple shots or scenes.</dd>
+        <dt>Segment Context (𝑆ᵢ)</dt><dd>The textual description dictating the narrative, actions, and settings for the 𝑖-th segment.</dd>
+        <dt>Storyline (𝒮)</dt><dd>The complete sequential collection of segment contexts {𝑆₁, …, 𝑆ₙ} defining the full video narrative.</dd>
+        <dt>Extrapolation</dt><dd>A generation mode that synthesizes a video segment moving forward from only a beginning frame.</dd>
+        <dt>Interpolation</dt><dd>A generation mode that synthesizes a video segment to seamlessly connect a fixed beginning and ending frame.</dd>
+      </dl>
+    </details>
+    <figure class="panel" style="margin:14px 0 18px"><a href="imgs/AARD.png" target="_blank" title="Open full size"><img src="imgs/AARD.png" alt="A²RD overview" loading="lazy"></a></figure>
+    <div class="pillars">
+      <div class="pillar"><span class="num">1</span><h3>Multimodal Video Memory</h3>Existing methods store only visual references and lose narrative context over long horizons. A²RD stores structured context from each synthesized segment in three modalities: <em>textual states</em> (entity identities, attribute changes, motions, spatial relations, camera trajectories), <em>frames</em> (global references and boundary keyframes), and <em>videos</em> (full segments for motion continuity), with online Retrieve and Update operations.</div>
+      <div class="pillar"><span class="num">2</span><h3>Adaptive Segment Generation</h3>Extrapolation gives natural progression but risks semantic drift; interpolation enforces consistency but can progress unnaturally when end frames are poorly planned. A²RD selects the mode per segment to get both natural progression and strong consistency.</div>
+      <div class="pillar"><span class="num">3</span><h3>Hierarchical Test-Time Self-Improvement</h3>A single inconsistent frame can cascade artifacts across the whole video, and existing refinement methods only handle short clips. HITS self-improves long videos hierarchically, first boundary frames and then full segments, targeting intra- and inter-segment coherence and video quality.</div>
+    </div>
+    <div class="flow">
+      <div class="step"><b>Stage 1 · Memory Initialization.</b> The agent reasons over the narrative to identify entities and environments, builds a dependency graph, and synthesizes global reference frames as long-term memory.</div>
+      <div class="step"><b>Stage 2 · Autoregressive Synthesis &amp; Self-Improvement.</b> For each segment, the agent retrieves context from memory, selects the generation mode, synthesizes boundary frames and video, applies HITS, and updates memory before moving on.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <p class="kicker">Benchmark</p>
+    <h2>LVBench-C</h2>
+    <p class="lead"><strong>LVBench-C</strong> (Long Video Bench-Challenge) stress-tests temporal consistency in scenarios where <strong>entities and environments appear, disappear, and reappear</strong> across long horizons, with optional state changes. It contains multi-shot stories at 3-, 5-, and 10-minute scales with rich non-linear entity and environment transitions.</p>
+    <figure class="panel"><a href="imgs/Dataset.png" target="_blank" title="Open full size"><img src="imgs/Dataset.png" alt="LVBench-C overview" loading="lazy"></a></figure>
+  </div>
+</section>
+
+<section>
+  <div class="wrap narrow">
+    <p class="kicker">Citation</p>
+<pre class="bib">@article{long2026a2rd,
+  title   = {A$^2$RD: Agentic Autoregressive Diffusion for Long Video Consistency},
+  author  = {Long, Do Xuan and Song, Yale and Kan, Min-Yen and Pfister, Tomas and Le, Long T.},
+  journal = {arXiv preprint arXiv:2605.06924},
+  year    = {2026}
+}</pre>
+  </div>
+</section>
+
+<footer>
+  <a href="https://dxlong2000.github.io/">← Do Xuan Long's homepage</a><br>
+  This website is licensed under a <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank">Creative Commons Attribution-ShareAlike 4.0 International License</a>.
+</footer>
+
+<script src="long-videos.js"></script>
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]));
+  const fmt = t => { t = Math.max(0, t || 0); return `${Math.floor(t / 60)}:${String(Math.floor(t % 60)).padStart(2, "0")}`; };
+
+  /* ---------- Synced baseline comparison ---------- */
+  const B = "videos/Baselines/";
+  const COMPARE = [
+    { tab: "Single-scene · VBench-Long · 1 min",
+      prompt: "A stylish woman walks down a Tokyo street filled with warm glowing neon and animated city signage. She wears a black leather jacket, a long red dress, and black boots, and carries a black purse. She wears sunglasses and red lipstick. She walks confidently and casually. The street is damp and reflective, creating a mirror effect of the colorful lights. Many pedestrians walk about.",
+      speed: 1,
+      methods: [
+        ["Direct Prompting", B + "45952_DP.mp4"],
+        ["Naive Parallel", B + "45952_NaiveAR.mp4"],
+        ["Naive Autoregressive", B + "45952_NaiveAR_frame.mp4"],
+        ["MovieAgent (Wu et al., 2025)", B + "45952_MovieAgent.mp4"],
+        ["ViMax (HKUDS, 2025)", B + "45952_ViMax.mp4"],
+        ["VideoMemory (Zhou et al., 2026)", B + "45952_VideoMemory.mp4"],
+        ["A²RD-Par (Ours)", B + "45952_AARD_Par.mp4", null, true],
+        ["A²RD (Ours)", "videos/AARD-Vbench-Long/45952_ours.mp4", null, true, true] ] },
+    { tab: "Multi-scene · LVBench-C · 3 min",
+      prompt: "The Scuba Diver's Reef Exploration (24 scenes). The full narrative is in the Ultra-long videos section below.",
+      speed: 2,
+      methods: [
+        ["Direct Prompting", B + "777298_DP_3m.mp4", "imgs/777298_DP_storyboard.pdf"],
+        ["Naive Parallel", B + "777298_NaivePar_3m.mp4", "imgs/777298_NaiveAR_storyboard.pdf"],
+        ["Naive Autoregressive", B + "777298_NaiveAR_frame_3m.mp4", "imgs/777298_NaiveAR_frame_storyboard.pdf"],
+        ["MovieAgent (Wu et al., 2025)", B + "777298_MovieAgent_3m.mp4", "imgs/777298_MovieAgent_storyboard.pdf"],
+        ["ViMax (HKUDS, 2025)", B + "777298_ViMax_3m.mp4", "imgs/777298_ViMax_storyboard.pdf"],
+        ["VideoMemory (Zhou et al., 2026)", B + "777298_VideoMemory_3m.mp4", "imgs/777298_VideoMemory_storyboard.pdf"],
+        ["A²RD (Ours)", "videos/AARD-LVBench-C/777298_ours_3m.mp4", "imgs/777298_AARD_storyboard.pdf", true, true] ] }
+  ];
+  $("cmp-tabs").innerHTML = COMPARE.map((c, i) => `<button class="tab" data-i="${i}">${esc(c.tab)}</button>`).join("");
+  $("cmp-tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) setCompare(+b.dataset.i); });
+
+  function setCompare(i) {
+    document.querySelectorAll("#cmp-grid video").forEach(v => v.pause());
+    document.querySelectorAll("#cmp-tabs .tab").forEach((b, k) => b.classList.toggle("on", k === i));
+    const c = COMPARE[i];
+    $("cmp-prompt").innerHTML = `<b>Prompt</b>${esc(c.prompt)}`;
+    $("cmp-grid").innerHTML = c.methods.map(([name, src, sb, ours]) =>
+      `<div class="tile${ours ? " ours" : ""}">
+         <div class="name">${esc(name)}</div>
+         <video src="${src}" controls muted playsinline preload="metadata"></video>
+         ${sb ? `<a class="sb" href="${sb}" target="_blank">Storyboard (PDF)</a>` : ""}
+       </div>`).join("");
+    $("cmp-grid").querySelectorAll("video").forEach(v => {
+      v.addEventListener("play", () => { v.playbackRate = c.speed; });
+      v.addEventListener("volumechange", () => { if (!v.muted) v.muted = true; });
+    });
+    $("cmp-hint").textContent = c.speed === 2 ? "These 3-minute videos play at 2× speed." : "";
+  }
+  setCompare(0);
+
+  /* ---------- Ultra-long videos ---------- */
+  const LONG = window.AARD_LONG;
+  const lv = $("long-vid");
+  let longRate = 2;
+  $("long-tabs").innerHTML = LONG.map((l, i) => `<button class="tab" data-i="${i}">${esc(l.length)} · ${esc(l.title)}</button>`).join("");
+  $("long-tabs").addEventListener("click", e => { const b = e.target.closest(".tab"); if (b) setLong(+b.dataset.i); });
+  function setLongRate(r) { longRate = r; lv.playbackRate = r; document.querySelectorAll("[data-lr]").forEach(b => b.classList.toggle("on", +b.dataset.lr === r)); }
+  document.querySelectorAll("[data-lr]").forEach(b => b.addEventListener("click", () => setLongRate(+b.dataset.lr)));
+  lv.addEventListener("loadedmetadata", () => { lv.playbackRate = longRate; });
+  lv.addEventListener("volumechange", () => { if (!lv.muted) lv.muted = true; });
+  function setLong(i) {
+    document.querySelectorAll("#long-tabs .tab").forEach((b, k) => b.classList.toggle("on", k === i));
+    const l = LONG[i];
+    lv.src = l.src;
+    $("long-title").textContent = l.title;
+    $("long-sub").textContent = `${l.length} video · ${l.scenes.length} scenes`;
+    $("long-count").textContent = `Input narrative · ${l.scenes.length} scenes`;
+    $("long-scenes").innerHTML = l.scenes.map(s => `<li>${esc(s)}</li>`).join("");
+    $("long-scenes").parentElement.scrollTop = 0;
+  }
+  setLongRate(2);
+  setLong(0);
+
+  /* ---------- Gallery ---------- */
+  const G = [
+    ...["80477", "60979", "16416", "34071", "40624", "29366", "86407"].map(id => ["single", `videos/AARD-Vbench-Long/${id}_ours.mp4`]),
+    ...["126225", "877572", "901002", "901005", "216739"].map(id => ["multi", `videos/AARD-extra-videos/${id}.mp4`])
+  ];
+  $("gallery").innerHTML = G.map(([kind, src]) =>
+    `<div class="gitem" data-kind="${kind}"><video src="${src}" controls muted playsinline loop preload="metadata"></video><span class="badge">${kind === "single" ? "Single-scene" : "Multi-scene"}</span></div>`).join("");
+  $("gallery").querySelectorAll(".gitem").forEach(item => {
+    const v = item.querySelector("video");
+    v.addEventListener("volumechange", () => { if (!v.muted) v.muted = true; });
+  });
+  $("filters").addEventListener("click", e => {
+    const c = e.target.closest(".chip"); if (!c) return;
+    document.querySelectorAll("#filters .chip").forEach(x => x.classList.toggle("on", x === c));
+    $("gallery").querySelectorAll(".gitem").forEach(it => { it.style.display = c.dataset.f === "all" || it.dataset.kind === c.dataset.f ? "" : "none"; });
+  });
+})();
+</script>
+</body>
+</html>

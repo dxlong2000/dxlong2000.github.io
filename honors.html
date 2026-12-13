@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <link rel="icon" type="image/png" href="images/nus.png">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,500,700" rel="stylesheet">
+    <title>Honors - Do Xuan Long</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.9.4/css/academicons.min.css">
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Google Sans', 'Noto Sans', sans-serif;
+            line-height: 1.5;
+            color: #494e52;
+            background-color: #fff;
+            margin: 0;
+            padding: 0;
+        }
+        
+        .masthead {
+            position: relative;
+            border-bottom: 1px solid #f2f3f3;
+            animation: intro 0.3s both;
+            animation-delay: 0.15s;
+            z-index: 20;
+        }
+        
+        .masthead__inner-wrap {
+            padding: 1em 2em;
+            font-family: 'Google Sans', 'Noto Sans', sans-serif;
+            font-weight: bold;
+            text-decoration: none;
+            color: #494e52;
+            border: 0;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .site-title {
+            display: flex;
+            align-self: center;
+            font-weight: bold;
+            z-index: 20;
+            color: #494e52;
+            text-decoration: none;
+        }
+        
+        .greedy-nav {
+            position: relative;
+            display: flex;
+            align-items: center;
+            min-height: 2em;
+            background: #fff;
+            margin-left: 20px;
+        }
+        
+        .greedy-nav a {
+            display: block;
+            margin: 0 1rem;
+            color: #494e52;
+            text-decoration: none;
+            border: 0;
+            font-size: 1rem;
+        }
+        
+        .greedy-nav a:hover {
+            color: #000;
+            border-bottom-color: #494e52;
+        }
+        
+        .visible-links {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .layout--single {
+            display: flex;
+            min-height: calc(100vh - 80px);
+        }
+        
+        .page {
+            width: 100%;
+            display: flex;
+        }
+        
+        .page__inner-wrap {
+            float: left;
+            margin-top: 1em;
+            margin-left: 0;
+            margin-right: 0;
+            width: 100%;
+            clear: both;
+            display: flex;
+            gap: 40px;
+            padding: 0 4em 0 10em;
+        }
+        
+        .sidebar__right {
+            flex-shrink: 0;
+            width: 200px;
+        }
+        
+        .page__content {
+            flex: 1;
+            padding: 0 1em 0 0;
+        }
+        
+        .author-profile {
+            background-color: #fff;
+            padding: 20px;
+            border-radius: 8px;
+        }
+        
+        .author-avatar {
+            text-align: center;
+            margin-bottom: 15px;
+        }
+        
+        .author-avatar img {
+            max-width: 175px;
+            width: 175px;
+            height: 175px;
+            border-radius: 50%;
+            object-fit: cover;
+        }
+        
+        .author-name {
+            margin: 0 0 12px 0;
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+        
+        .author-bio {
+            margin: 0 0 20px 0;
+            font-size: 0.9em;
+            color: #000;
+        }
+        
+        .author-bio a {
+            color: #000;
+            text-decoration: none;
+        }
+        
+        .author-bio a:hover {
+            text-decoration: underline;
+        }
+        
+        .author-links {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 14px;
+        }
+        
+        .author-links li {
+            margin-bottom: 0;
+            font-size: 1.25em;
+            color: #000;
+        }
+        
+        .author-links a {
+            color: #000;
+            text-decoration: none;
+        }
+        
+        .author-links a:hover {
+            text-decoration: underline;
+        }
+        
+        .author-links i {
+            width: auto;
+            margin-right: 0;
+        }
+
+        .author-info {
+            text-align: center;
+        }
+        
+        @media (min-width: 64em) {
+            .sidebar__right {
+                float: left;
+                width: 200px;
+                opacity: 1;
+                position: sticky;
+                top: 20px;
+                align-self: flex-start;
+            }
+            
+            .page__content {
+                float: right;
+                width: calc(100% - 240px);
+                padding-right: 200px;
+            }
+        }
+        
+        .page__content h1 {
+            margin-top: 0;
+            line-height: 1;
+        }
+        
+        .page__content h2 {
+            padding-bottom: 0.5em;
+            border-bottom: 1px solid #f2f3f3;
+        }
+        
+        .page__content h1 {
+            padding-bottom: 0.5em;
+            border-bottom: 1px solid #f2f3f3;
+        }
+        
+        .page__content h3 {
+            margin-top: 1.5em;
+            margin-bottom: 0.5em;
+        }
+        
+        .page__content p {
+            margin-bottom: 1.3em;
+        }
+        
+        .page__content a {
+            color: #52adc8;
+            text-decoration: none;
+            border-bottom: 1px solid transparent;
+            transition: all 0.2s ease-in-out;
+        }
+        
+        .page__content a:hover {
+            color: #367d93;
+            border-bottom-color: #52adc8;
+        }
+        
+        .page__content ul, .page__content ol {
+            margin-bottom: 1.3em;
+        }
+        
+        .page__content li {
+            margin-bottom: 0.5em;
+        }
+
+        .page__content p,
+        .page__content li {
+            font-size: 0.95em;
+            line-height: 1.45;
+        }
+        
+        .page__content strong {
+            font-weight: normal;
+        }
+        
+        .page__content em {
+            font-style: italic;
+        }
+        
+        @media (max-width: 63.9375em) {
+            .masthead__inner-wrap {
+                padding: 0.3em 5px;
+                width: 100%;
+            }
+            
+            .sidebar__right {
+                width: 100%;
+                margin-bottom: 15px;
+            }
+            
+            .author-profile {
+                text-align: center;
+            }
+            
+            .author-avatar img {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .author-links {
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 15px;
+            }
+            
+            .author-links li {
+                margin-bottom: 0;
+            }
+            
+            .greedy-nav a {
+                margin: 0 0.3rem;
+                font-size: 0.9em;
+            }
+            
+            .page__inner-wrap {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .page__content {
+                width: 100%;
+                padding-right: 0;
+            }
+        }
+        
+        @media (max-width: 37.5em) {
+            .masthead__inner-wrap {
+                padding: 0.3em 5px;
+            }
+            
+            .greedy-nav a {
+                margin: 0 0.2rem;
+                font-size: 0.8em;
+            }
+        }
+        
+        /* Mobile phone styles - remove all margins */
+        @media (max-width: 768px) {
+            body {
+                margin: 0;
+                padding: 0;
+            }
+            
+            .masthead__inner-wrap {
+                margin: 0;
+                padding: 0.3em 10px;
+            }
+            
+            .page {
+                margin: 0;
+                padding: 0;
+            }
+            
+            .page__inner-wrap {
+                margin: 0;
+                padding: 10px;
+            }
+            
+            .sidebar__right {
+                margin: 0;
+                padding: 10px;
+            }
+            
+            .page__content {
+                margin: 0;
+                padding: 0;
+            }
+            
+            .page__content p {
+                margin: 0 0 10px 0;
+            }
+            
+            .page__content ol, .page__content ul {
+                margin: 0 0 10px 0;
+                padding-left: 20px;
+            }
+            
+            .page__content h1, .page__content h3 {
+                margin: 10px 0;
+                font-size: 1.5em;
+            }
+            
+            .page__content h1 {
+                margin: 30px 0 20px 0;
+                font-size: 1.8em;
+            }
+            
+            .page__content h2 {
+                font-size: 1.3em;
+            }
+            
+            .author-avatar {
+                margin: 0 0 10px 0;
+            }
+            
+            .author-links {
+                margin: 0;
+            }
+            
+            div[style*="margin"] {
+                margin: 5px 0 !important;
+            }
+            
+            div[style*="margin-left: 20px"] {
+                margin-left: 10px !important;
+            }
+        }
+
+        /* Section headings: smaller, with accent bar */
+        .page__content h1 {
+            font-size: 1.3em;
+            line-height: 1.25;
+            margin: 1.3em 0 0.6em 0;
+            padding: 0 0 0 10px;
+            border-bottom: none;
+            border-left: 4px solid #52adc8;
+        }
+
+        .page__content h1 sub {
+            font-size: inherit;
+            vertical-align: baseline;
+        }
+
+        .page__content h2 {
+            font-weight: normal;
+            font-size: 1.1em;
+            line-height: 1.25;
+            margin: 1.2em 0 0.5em 0;
+            padding: 0;
+            border-bottom: none;
+        }
+
+        .page__content h3 {
+            font-size: 1em;
+            margin: 1em 0 0.4em 0;
+            padding: 0;
+        }
+
+        /* Non-bold header, name and small headings */
+        .masthead__inner-wrap,
+        .site-title,
+        .author-name,
+        .page__content h3 {
+            font-weight: normal;
+        }
+
+        /* Same size for site title and nav links */
+        .site-title,
+        .greedy-nav a {
+            font-size: 1rem;
+            line-height: 1.5;
+        }
+
+        /* Obfuscated email under the name */
+        .author-name {
+            margin-bottom: 4px;
+        }
+
+        .author-email {
+            margin: 0 0 12px 0;
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+            font-size: 0.8em;
+            font-weight: normal;
+            line-height: 1.3;
+            color: #494e52;
+        }
+    </style>
+</head>
+<body>
+    <div class="masthead">
+        <div class="masthead__inner-wrap">
+            <a class="site-title" href="index.html">Do Xuan Long</a>
+            <nav class="greedy-nav">
+                <div class="visible-links">
+                    <a href="publications.html">Publications</a>
+                    <a href="honors.html">Honors</a>
+                </div>
+            </nav>
+        </div>
+    </div>
+
+    <div id="main" role="main">
+        <div class="layout--single">
+            <article class="page" itemscope itemtype="https://schema.org/CreativeWork">
+                <div class="page__inner-wrap">
+                    <aside class="sidebar__right sticky">
+                        <div class="author-profile">
+                            <div class="author-avatar">
+                                <img src="images/me.jpeg" alt="Do Xuan Long">
+                            </div>
+                            <div class="author-info">
+                                <h3 class="author-name">Do Xuan Long</h3>
+                                <p class="author-email">xuanlong dot do at u dot nus dot edu</p>
+                                <ul class="author-links">
+                                    <li><a href="mailto:xuanlong.do@u.nus.edu" title="Email" aria-label="Email"><i class="fas fa-envelope" aria-hidden="true"></i></a></li>
+                                    <li><a href="https://www.linkedin.com/in/do-xuan-long/" title="LinkedIn" aria-label="LinkedIn"><i class="fab fa-linkedin" aria-hidden="true"></i></a></li>
+                                    <li><a href="https://github.com/dxlong2000" title="GitHub" aria-label="GitHub"><i class="fab fa-github" aria-hidden="true"></i></a></li>
+                                    <li><a href="https://scholar.google.com/citations?user=uZyF8wwAAAAJ&hl=en&oi=ao" title="Google Scholar" aria-label="Google Scholar"><i class="fas fa-graduation-cap" aria-hidden="true"></i></a></li>
+                                    <li><a href="https://www.semanticscholar.org/author/Do-Xuan-Long/2060491855" title="Semantic Scholar" aria-label="Semantic Scholar"><i class="ai ai-semantic-scholar" aria-hidden="true"></i></a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </aside>
+                    
+                    <section class="page__content" itemprop="text">
+                        <h1>Selected Awards</h1>
+
+                        <h2>Graduate Awards</h2>
+                        <ul>
+                            <li>[2026] <a href="https://credentials.nus.edu.sg/09411a45-4711-451e-b0dd-16a956daafef">NUS Computing Dean's Graduate Research Excellence Award</a>, SoC, NUS</li>
+                            <li>[2026] <a href="https://www.daad.de/en/the-daad/postdocnet/fellows/fellows/">DAAD AInet Fellowship (Reliable AI)</a></li>
+                            <li>[2025] <a href="https://www.comp.nus.edu.sg/programmes/pg/awards/deans-research/">NUS Computing Research Achievement Award</a>, SoC, NUS</li>
+                        </ul>
+
+                        <h2>Undergraduate Awards</h2>
+                        <ul>
+                            <li>[2023] <a href="https://www.ntu.edu.sg/spms/about-us/awards/student-awards#spms-undergrad-award">SPMS Outstanding Undergraduate Award</a> (Outstanding Achievement), three students out of all SPMS undergraduates, NTU</li>
+                            <li>[2023] A*STAR Computing and Information Science (ACIS) Scholarship</li>
+                            <li>[2022, 2021] ACM-ICPC Jakarta Regional Contest, team NTUDragons & WCRush, <a href="https://icpc.global/ICPCID/TSRRXBK26FUH">ICPCID</a></li>
+                            <li>[2021] Second Place Award, <a href="https://www.hpcwire.com/2021/07/02/isc-2021s-student-cluster-competition-winners-announced/">ISC Student Cluster Competition</a></li>
+                            <li>[2020] Second Prize, <a href="https://www.imc-math.org.uk/?act=results&year=2020">International Mathematics Competition for University Students (IMC)</a></li>
+                        </ul>
+
+                        <h2>High-school Awards</h2>
+                        <ul>
+                            <li>[2018] Gold Medal, Iranian Geometry Olympiad (IGO)</li>
+                            <li>[2018] Honorable Prize, Vietnamese Mathematical Olympiad (VMO)</li>
+                        </ul>
+
+                        <h2>Media Coverage</h2>
+                        <ul>
+                            <li><a href="https://www.instagram.com/p/CvH69aiBcoe/?img_index=1">Congratulations to all SPMS Outstanding Undergraduate Award Winners 2023</a> - <a href="https://www.facebook.com/100063679116796/posts/pfbid02nwNWXjJUUommH3cfZR5zq4iECv2EWHDNeDoTSbgKHKMc22QTN5VwTM5jwqBKN6Col/?mibextid=5eVWNK">2nd url</a></li>
+                            <li><a href="https://www.ntu.edu.sg/scse/news-events/news/detail/ntu-team-came-in-2nd-overall-in-the-isc21-student-cluster-competition#:~:text=The%20NTU%20team%2C%20was%20awarded,team%20interviews%20by%20HPC%20experts.">NTU team came in 2nd Overall in the ISC21 Student Cluster Competition</a></li>
+                            <li><a href="https://www.ntu.edu.sg/spms/news-events/news/detail/spms-students-win-in-imc2020">SPMS Students Win Awards in IMC 2020</a></li>
+                        </ul>
+
+                        <div style="margin-top: 30px; padding-bottom: 20px; text-align: center; font-size: 0.75em; color: #999;">© Last Updated: <span id="last-updated">October 2026</span></div>
+                    </section>
+                </div>
+            </article>
+        </div>
+    </div>
+    <script>
+        // Show the page's last-modified month and year (falls back to the static text above).
+        (function () {
+            var el = document.getElementById('last-updated');
+            var d = new Date(document.lastModified);
+            if (el && !isNaN(d)) {
+                el.textContent = d.toLocaleString('en-US', { month: 'long', year: 'numeric' });
+            }
+        })();
+    </script>
+</body>
+</html>
